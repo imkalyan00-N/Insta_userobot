@@ -80,7 +80,6 @@ def start_userbot():
         return
 
     cl = Client()
-    cl.delay_range = [2, 5]
 
     try:
         cl.login_by_sessionid(SESSION_ID)
@@ -93,7 +92,7 @@ def start_userbot():
         return
 
     try:
-        initial_threads = cl.direct_threads(amount=20)
+        initial_threads = cl.direct_threads(amount=15)
         for thread in initial_threads:
             if thread.messages:
                 processed_msgs.append(thread.messages[0].id)
@@ -102,7 +101,7 @@ def start_userbot():
 
     while True:
         try:
-            threads = cl.direct_threads(amount=15)
+            threads = cl.direct_threads(amount=8)
             for thread in threads:
                 if len(thread.users) != 1 or not thread.messages:
                     continue
@@ -129,7 +128,7 @@ def start_userbot():
                         send_reply(cl, thread.id, DISAPPROVED_MSG)
                     elif text in (".b", ".block"):
                         send_reply(cl, thread.id, BLOCK_MSG)
-                        time.sleep(2)
+                        time.sleep(0.8)
                         cl.user_block(other_user.pk)
                         user_strikes.pop(other_id, None)
                     continue
@@ -147,14 +146,16 @@ def start_userbot():
                     send_reply(cl, thread.id, format_warning(warn_count))
                 else:
                     send_reply(cl, thread.id, BLOCK_MSG)
-                    time.sleep(2)
+                    time.sleep(0.8)
                     cl.user_block(other_user.pk)
                     user_strikes.pop(other_id, None)
 
+            bot_status["error"] = ""
+            time.sleep(random.uniform(2.5, 4.0))
+
         except Exception as e:
             bot_status["error"] = str(e)
-
-        time.sleep(random.randint(18, 25))
+            time.sleep(30)
 
 
 @app.route("/")
@@ -173,4 +174,3 @@ threading.Thread(target=start_userbot, daemon=True).start()
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port)
-    
